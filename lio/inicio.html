@@ -9,61 +9,115 @@
 <link rel="apple-touch-icon" href="/icons/document-180.png">
 <link rel="manifest" href="/manifest.json">
 <script>
-// Antes de pintar, para que no parpadee en claro
+// Antes de pintar, para que no parpadee
 (function () {
-  var t = null;
-  try { t = localStorage.getItem('ran-theme'); } catch (e) {}
-  var oscuro = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro';
+  var t = null, e = null, h = document.documentElement;
+  try { t = localStorage.getItem('ran-theme'); e = t && localStorage.getItem('ui-theme-id'); } catch (x) {}
+  h.dataset.tema = (t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) ? 'oscuro' : 'claro';
+  h.dataset.estilo = e || '';
+  // Presentación: solo al abrir la aplicación, no al volver del editor
+  try { if (!sessionStorage.getItem('lio-intro')) { sessionStorage.setItem('lio-intro', '1'); h.dataset.intro = ''; } } catch (x) {}
 })();
 </script>
 <style>
-:root{--fondo:#f6f8fb;--panel:#fff;--tinta:#141a2e;--suave:#4a5370;--linea:#dbe1ec;--azul:#2563c9;--rf:linear-gradient(90deg,#4F5BFF,#A855F7);color-scheme:light}
-:root[data-tema=oscuro]{--fondo:#11141c;--panel:#1d222e;--tinta:#f1f4fa;--suave:#b0b9cc;--linea:#353d4e;--azul:#2f6fd8;--rf:linear-gradient(90deg,#98A0FF,#CF9CFF);color-scheme:dark}
+:root{--fondo:#f6f8fb;--panel:#fff;--tarjeta:#f4f6fa;--tinta:#141a2e;--suave:#4a5370;--linea:#d7deea;--azul:#2563c9;color-scheme:light}
+:root[data-tema=oscuro]{--fondo:#0d1220;--panel:#121929;--tarjeta:#1d2635;--tinta:#f3f6fb;--suave:#a9b4c8;--linea:#364254;--azul:#2f6fe0;color-scheme:dark}
+:root[data-estilo=theme-lio-azul]{--fondo:#e4edfc;--azul:#2c69dc}
+:root[data-estilo=theme-lio-violeta]{--fondo:#eee7fd;--azul:#7437e6}
+:root[data-estilo=theme-lio-verde]{--fondo:#dff3ea;--azul:#0a7a55}
+:root[data-estilo=theme-lio-naranja]{--fondo:#fdeade;--azul:#c24d0b}
+:root[data-estilo=theme-lio-rojo]{--fondo:#fce5e5;--azul:#c92626}
+:root[data-estilo=theme-gray]{--fondo:#d9dde3;--panel:#f3f4f6;--tarjeta:#e6e9ed;--linea:#c0c6cf;--azul:#4b5a6e}
+:root[data-estilo=theme-lio-sepia]{--fondo:#f4e8d7;--panel:#fdf7ee;--tarjeta:#f6ebdc;--tinta:#38261c;--suave:#6b5444;--linea:#dfcdb6;--azul:#6b4632}
+:root[data-estilo=theme-night]{--fondo:#070a12;--panel:#0d121d;--tarjeta:#161d2b;--linea:#2a3446}
+:root[data-estilo=theme-contrast-dark]{--fondo:#000;--panel:#000;--tarjeta:#000;--tinta:#fff;--suave:#e2e2e2;--linea:#fff}
 *{box-sizing:border-box;margin:0}
 body{font:16px/1.45 system-ui,sans-serif;background:var(--fondo);color:var(--tinta);min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+button:disabled{opacity:.6}
+svg{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:3px solid #6ea3f5;outline-offset:2px}
-#abrir-ajustes{align-self:flex-end;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:0 14px}
+.linea{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:0 14px}
+#abrir-ajustes{align-self:flex-end}
 main{width:100%;max-width:420px;flex:1;text-align:center;padding-top:8px}
 main>img{width:120px;height:120px}
 h1{font-size:56px;line-height:1.1}
 main>p{margin:4px 0 28px;color:var(--suave)}
-.fuerte{display:block;width:100%;padding:14px;border:0;border-radius:14px;background:var(--azul);color:#fff;font-weight:600}
-.abrir{padding:18px;border-radius:16px;font-size:18px}
+.fuerte{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:12px;background:var(--azul);color:#fff;font-weight:600;padding:0 16px}
+.abrir{width:100%;padding:18px;border-radius:16px;font-size:18px}
 main h2{font-size:14px;font-weight:600;color:var(--suave);margin:28px 0 12px;text-align:left}
 nav{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-nav a{background:var(--panel);border-radius:16px;padding:16px 4px;text-decoration:none;color:inherit;font-size:14px;box-shadow:0 1px 4px #141a2e1a}
+nav a{background:var(--panel);border:1px solid var(--linea);border-radius:16px;padding:16px 4px;text-decoration:none;color:inherit;font-size:14px}
 nav b{display:flex;width:44px;height:44px;margin:0 auto 8px;border-radius:12px;align-items:center;justify-content:center;color:#fff;font-size:22px}
 footer{font-size:12px;color:var(--suave);margin-top:32px;text-align:center}
-footer a,.acerca a{color:inherit}
-.firma{margin-top:10px}
-a.rf{font-weight:700;text-decoration:none;background:var(--rf);-webkit-background-clip:text;background-clip:text;color:transparent}
-dialog{border:0;padding:0;background:var(--panel);color:var(--tinta);width:100%;max-width:520px;max-height:88dvh;margin:auto auto 0;border-radius:20px 20px 0 0;overflow:auto}
-dialog::backdrop{background:#0009}
-@media(min-width:600px){dialog{margin:auto;border-radius:20px}}
-.cab{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;background:var(--panel);padding:12px 12px 12px 20px;border-bottom:1px solid var(--linea)}
-.cab h2{font-size:20px}
-.cab button{background:none;border:0;padding:0 12px;font-weight:600}
-dialog section{padding:20px;border-bottom:1px solid var(--linea)}
-dialog h3{font-size:16px;margin-bottom:4px}
-dialog section p{font-size:14px;color:var(--suave);margin-bottom:12px}
-.estilos{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
-.estilos label{cursor:pointer;font-size:13px;text-align:center}
+footer a,.info a{color:inherit}
+.firma{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;text-decoration:none}
+.firma img{height:40px;width:auto}
+
+/* Presentación */
+#intro{display:none}
+[data-intro] #intro{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0d1220;color:#f3f6fb;animation:salir .4s 2.1s forwards}
+#intro .lio{display:flex;flex-direction:column;align-items:center;font-size:52px;font-weight:700;line-height:1.1;animation:entrar .6s both}
+#intro .lio img{width:112px;height:112px}
+#intro .por{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:56px;color:#a9b4c8;animation:entrar .7s .5s both}
+#intro .por img{width:min(200px,54vw);height:auto}
+@keyframes entrar{from{opacity:0;transform:translateY(14px)}}
+@keyframes salir{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){@keyframes entrar{from{opacity:0}}}
+
+/* Ajustes */
+dialog{border:1px solid var(--linea);padding:0;background:var(--panel);color:var(--tinta);width:100%;max-width:none;max-height:92dvh;margin:auto 0 0;border-radius:20px 20px 0 0;overflow:auto}
+dialog::backdrop{background:#000a}
+.cab{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);padding:14px 16px;border-bottom:1px solid var(--linea)}
+.cab h2{display:flex;align-items:center;gap:10px;font-size:24px}
+.cab button,.opcion .linea{background:var(--tarjeta)}
+.cuerpo{display:grid;gap:14px;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.caja{background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;padding:16px;min-width:0}
+.caja h3,.info h3{font-size:17px;font-weight:600}
+.caja p,.info p{font-size:14px;color:var(--suave)}
+summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+details[open] summary svg{transform:rotate(180deg)}
+.estilos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.estilos label{position:relative;display:flex;flex-direction:column;cursor:pointer;border:1px solid var(--linea);border-radius:12px;padding:7px 7px 9px;font-size:13px;line-height:1.25;text-align:center}
 .estilos input{position:absolute;opacity:0}
-.estilos span{display:block;height:58px;border-radius:10px;border:1px solid var(--linea);margin-bottom:4px;overflow:hidden}
-.estilos :checked+span{outline:3px solid var(--azul);outline-offset:2px}
-.estilos :focus-visible+span{outline:3px solid #6ea3f5;outline-offset:2px}
-#fuentes{list-style:none;padding:0;margin-top:8px}
-#fuentes li{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--linea);padding:6px 0}
+.estilos label:has(:checked){border-color:var(--azul);box-shadow:0 0 0 2px var(--azul)}
+.estilos label:has(:focus-visible){outline:3px solid #6ea3f5;outline-offset:3px}
+.muestra{position:relative;display:flex;justify-content:flex-end;align-items:flex-end;gap:6px;height:56px;border:1px solid #8886;border-radius:8px;padding:7px;margin-bottom:7px}
+.muestra i{width:22%;max-width:30px;height:13px;border:1px solid #8886;border-radius:5px}
+.estilos :checked~.muestra::after{content:"✓";position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;background:#2f6fe0;color:#fff;font:700 13px/20px system-ui}
+.opcion{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 14px;align-items:center}
+.icono{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:10px;border:1px solid var(--linea);background:var(--panel)}
+.icono img{width:34px;height:34px}
+.opcion>button{grid-column:1/-1;margin-top:10px;font-weight:600}
+.opcion>.estado,.opcion>ul{grid-column:1/-1}
+.estado{margin-top:8px}
+.estado:empty,[hidden]{display:none!important}
+#fuentes{list-style:none;padding:0}
+#fuentes li{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--linea);padding:6px 0;margin-top:6px}
 #fuentes li span{font-size:18px;overflow-wrap:anywhere}
 #fuentes button{border:1px solid var(--linea);background:none;border-radius:10px;padding:0 12px;font-size:14px}
-dialog .estado{margin:10px 0 0}
-dialog .estado:empty{display:none}
+.info{padding:4px 2px 0}
+@media(min-width:640px){
+  dialog{width:760px;margin:auto;border-radius:20px}
+  .cab{padding:20px 28px}.cab h2{font-size:28px}
+  .cuerpo{gap:18px;padding:24px 28px}
+  .caja{padding:20px}
+  .estilos{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .estilos label{font-size:15px;padding:10px 10px 12px}
+  .muestra{height:72px;padding:10px}
+  .opcion{grid-template-columns:56px minmax(0,1fr) auto}
+  .icono{width:56px;height:56px}
+  .opcion>button{grid-column:3;grid-row:1;margin:0}
+}
 </style>
 </head>
 <body>
-<button id="abrir-ajustes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Ajustes</button>
+<div id="intro" aria-hidden="true">
+  <div class="lio"><img src="/icons/simbolo.png" alt="">Lío</div>
+  <div class="por">Hecho por<img src="/icons/rf.webp" alt="RF"></div>
+</div>
+<button id="abrir-ajustes" class="linea"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>Ajustes</button>
 <main>
   <img src="/icons/simbolo.png" alt="">
   <h1>Lío</h1>
@@ -79,40 +133,41 @@ dialog .estado:empty{display:none}
 <footer>
   <p>Tus archivos se procesan en este dispositivo.</p>
   <p>Basado en <a href="https://github.com/ranuts/document">ranuts/document</a> y ONLYOFFICE · <a href="/LICENSE">AGPL-3.0</a> · <a href="/NOTICE">Avisos</a></p>
-  <p class="firma">Hecho por <a class="rf" href="https://rfcreativestudio.com/" title="RF Creative Studio" target="_blank" rel="noopener">RF</a></p>
+  <a class="firma" href="https://rfcreativestudio.com/" title="RF Creative Studio" target="_blank" rel="noopener">Hecho por <img src="/icons/rf.webp" alt="RF"></a>
 </footer>
 
 <dialog id="ajustes" aria-labelledby="titulo-ajustes">
-  <div class="cab"><h2 id="titulo-ajustes">Ajustes</h2><button id="cerrar-ajustes">Cerrar</button></div>
-  <section>
-    <h3>Estilo</h3>
-    <p>Cambia la portada y el editor.</p>
-    <div class="estilos" id="estilos" role="radiogroup" aria-label="Estilo"></div>
-  </section>
-  <section>
-    <h3>Instalar Lío</h3>
-    <p id="texto-instalar">Ponla en tu pantalla de inicio y ábrela como cualquier otra aplicación.</p>
-    <button class="fuerte" id="instalar">Instalar</button>
-  </section>
-  <section>
-    <h3>Usar sin internet</h3>
-    <p>Descarga Word, Excel y PowerPoint a este dispositivo. Conviene hacerlo con Wi-Fi.</p>
-    <button class="fuerte" id="preparar">Preparar</button>
-    <p class="estado" id="estado-preparar" role="status"></p>
-  </section>
-  <section>
-    <h3>Mis fuentes</h3>
-    <p>Agrega archivos .ttf. Aparecen de primeras en la lista de fuentes del editor.</p>
-    <button class="fuerte" id="agregar-fuente">Agregar fuentes</button>
-    <input type="file" id="archivo-fuente" accept=".ttf,font/ttf" multiple hidden>
-    <p class="estado" id="estado-fuente" role="status"></p>
-    <ul id="fuentes"></ul>
-  </section>
-  <section class="acerca">
-    <h3>Acerca de</h3>
-    <p>Lío, versión 4. Código en <a href="https://github.com/andygu444/LIO" target="_blank" rel="noopener">GitHub</a>, con licencia AGPL-3.0.</p>
-    <p style="font-size:12px;margin:0">Hecho por <a class="rf" href="https://rfcreativestudio.com/" title="RF Creative Studio" target="_blank" rel="noopener">RF</a></p>
-  </section>
+  <div class="cab"><h2 id="titulo-ajustes"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>Ajustes</h2><button id="cerrar-ajustes" class="linea"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>Cerrar</button></div>
+  <div class="cuerpo">
+    <details class="caja" open>
+      <summary><span><h3>Tema y paletas de colores</h3><p>Elige un estilo para la portada, el editor y los ajustes.</p></span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="estilos" id="estilos" role="radiogroup" aria-label="Tema"></div>
+    </details>
+    <section class="caja opcion">
+      <span class="icono"><img src="/icons/simbolo.png" alt=""></span>
+      <div><h3>Instalar Lío</h3><p id="texto-instalar">Ponla en tu pantalla de inicio y ábrela como cualquier otra aplicación.</p></div>
+      <button class="fuerte" id="instalar"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M4 20h16"/></svg>Instalar aplicación</button>
+    </section>
+    <section class="caja opcion">
+      <span class="icono"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01"/></svg></span>
+      <div><h3>Usar sin internet</h3><p>Descarga Word, Excel, PowerPoint y las fuentes comunes. Se recomienda usar Wi-Fi.</p></div>
+      <button class="linea" id="preparar"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9M12 12v8m-3-3 3 3 3-3"/></svg>Preparar descarga</button>
+      <p class="estado" id="estado-preparar" role="status"></p>
+    </section>
+    <section class="caja opcion">
+      <span class="icono"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5h11v2M8.500 5v14M6.500 19h4M14 13v-1.500h7V13M17.500 11.500V19M16 19h3"/></svg></span>
+      <div><h3>Mis fuentes</h3><p>Agrega archivos .ttf. Aparecerán primero en la lista del editor.</p></div>
+      <button class="linea" id="agregar-fuente"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Agregar fuentes (.ttf)</button>
+      <input type="file" id="archivo-fuente" accept=".ttf,font/ttf" multiple hidden>
+      <p class="estado" id="estado-fuente" role="status"></p>
+      <ul id="fuentes"></ul>
+    </section>
+    <div class="info">
+      <h3>Información y versión</h3>
+      <p>Lío v1.2.0 · Basado en <a href="https://github.com/ranuts/document" target="_blank" rel="noopener">ranuts/document</a> y ONLYOFFICE · <a href="https://github.com/andygu444/LIO" target="_blank" rel="noopener">Código</a> · <a href="/LICENSE">AGPL 3.0</a> · <a href="/NOTICE">Avisos legales</a></p>
+      <a class="firma" href="https://rfcreativestudio.com/" title="RF Creative Studio" target="_blank" rel="noopener">Hecho por <img src="/icons/rf.webp" alt="RF"></a>
+    </div>
+  </div>
 </dialog>
 
 <script src="/open-local.js"></script>
@@ -127,34 +182,47 @@ dialog .estado:empty{display:none}
   $('cerrar-ajustes').onclick = () => $('ajustes').close();
   $('ajustes').onclick = (e) => { if (e.target === $('ajustes')) $('ajustes').close(); };
 
-  // --- Estilo: [id del editor, nombre, tema de la portada, barra, fondo]
+  $('intro').onclick = () => { delete document.documentElement.dataset.intro; };
+
+  // --- Temas: [id del editor, nombre, claro u oscuro, muestra, ficha 1, ficha 2]
   const estilos = [
-    ['', 'Automático', null, '#446995', 'linear-gradient(90deg,#f1f1f1 50%,#333 50%)'],
-    ['theme-classic-light', 'Clásico', 'light', '#446995', '#f1f1f1'],
-    ['theme-white', 'Claro', 'light', '#fff', '#f3f3f3'],
-    ['theme-gray', 'Gris', 'light', '#e0e0e0', '#c9c9c9'],
-    ['theme-dark', 'Oscuro', 'dark', '#2a2a2a', '#4a4a4a'],
-    ['theme-night', 'Noche', 'dark', '#1f1f1f', '#2f2f2f'],
-    ['theme-contrast-dark', 'Contraste', 'dark', '#000', '#1e1e1e'],
+    ['', 'Automático', null, 'linear-gradient(90deg,#f1f4f8 50%,#121826 50%)', '#fff', '#243044'],
+    ['theme-lio-azul', 'Azul Lío', 'light', '#2c69dc', '#8fb4f5', '#1c4ba6'],
+    ['theme-lio-violeta', 'Violeta / Índigo', 'light', '#7437e6', '#b595f5', '#5320b3'],
+    ['theme-lio-verde', 'Verde Bosque', 'light', '#0a7a55', '#62bd9d', '#06573c'],
+    ['theme-lio-naranja', 'Naranja Coral', 'light', '#c24d0b', '#f2a071', '#8f3606'],
+    ['theme-lio-rojo', 'Rojo Ladrillo', 'light', '#c92626', '#ee8585', '#961818'],
+    ['theme-white', 'Claro / Luminoso', 'light', '#fff', '#f3f5f8', '#d5e6fa'],
+    ['theme-gray', 'Gris Suave', 'light', '#8a94a3', '#b9c1cc', '#5d6877'],
+    ['theme-dark', 'Oscuro Profundo', 'dark', '#1f2937', '#475569', '#151c28'],
+    ['theme-night', 'Noche', 'dark', '#0b0f19', '#272f42', '#0b0f19'],
+    ['theme-contrast-dark', 'Alto Contraste', 'dark', '#000', '#000', '#fff'],
+    ['theme-lio-sepia', 'Sepia / Lectura', 'light', '#f6e9da', '#f6e9da', '#3d2820'],
   ];
   const sistema = matchMedia('(prefers-color-scheme: dark)');
   const pintar = () => {
-    const t = leer('ran-theme');
-    const oscuro = t ? t === 'dark' : sistema.matches;
-    document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro';
-    document.querySelector('meta[name=theme-color]').content = oscuro ? '#11141c' : '#f6f8fb';
+    const t = leer('ran-theme'), h = document.documentElement;
+    h.dataset.tema = (t ? t === 'dark' : sistema.matches) ? 'oscuro' : 'claro';
+    h.dataset.estilo = (t && leer('ui-theme-id')) || '';
+    document.querySelector('meta[name=theme-color]').content = getComputedStyle(h).getPropertyValue('--fondo').trim();
   };
-  sistema.addEventListener('change', pintar);
-  const actual = leer('ran-theme') ? leer('ui-theme-id') || '' : '';
-  $('estilos').innerHTML = estilos.map(([id, nombre, , barra, fondo]) =>
-    `<label><input type="radio" name="estilo" value="${id}"${id === actual ? ' checked' : ''}><span style="background:linear-gradient(${barra},${barra}) 0 0/100% 16px no-repeat,${fondo}"></span>${nombre}</label>`).join('');
-  $('estilos').onchange = (e) => {
-    const [id, , tema] = estilos.find((x) => x[0] === e.target.value);
-    guardar('ran-theme', tema);
+  const elegir = (id) => {
+    guardar('ran-theme', estilos.find((x) => x[0] === id)[2]);
     guardar('ui-theme-id', id || null);
     guardar('ui-theme-site-driven', null);
+    // El editor lee de aquí los colores al arrancar; los de los temas propios vienen en themes.json
+    const propio = propios.find((x) => x.id === id);
+    guardar('ui-theme', propio ? JSON.stringify({ id, type: propio.type, text: propio.name, colors: propio.colors }) : null);
     pintar();
   };
+  let propios = [];
+  const temasListos = fetch('./themes.json').then((r) => r.json()).then((d) => { propios = d.themes; }).catch(() => {});
+  sistema.addEventListener('change', pintar);
+  let actual = leer('ran-theme') ? leer('ui-theme-id') || '' : '';
+  if (!estilos.some((x) => x[0] === actual)) { elegir(''); actual = ''; }
+  $('estilos').innerHTML = estilos.map(([id, nombre, , fondo, a, b]) =>
+    `<label><input type="radio" name="estilo" value="${id}"${id === actual ? ' checked' : ''}><span class="muestra" style="background:${fondo}"><i style="background:${a}"></i><i style="background:${b}"></i></span>${nombre}</label>`).join('');
+  $('estilos').onchange = async (e) => { const id = e.target.value; await temasListos; elegir(id); };
   pintar();
 
   // --- Instalar

@@ -18,8 +18,7 @@ function cambiar(archivo, buscar, poner) {
 }
 
 // 1. Portada e iconos
-const logo = readFileSync(join(aqui, "iconos/simbolo.png")).toString("base64");
-writeFileSync(join(base, "index.html"), readFileSync(join(aqui, "inicio.html"), "utf8").replace("/icons/simbolo.png", `data:image/png;base64,${logo}`));
+copyFileSync(join(aqui, 'inicio.html'), join(base, 'index.html'));
 for (const icono of readdirSync(join(aqui, 'iconos'))) {
   copyFileSync(join(aqui, 'iconos', icono), join(base, 'public/icons', icono));
 }
@@ -37,7 +36,7 @@ const manifiesto = JSON.parse(readFileSync(join(base, 'public/manifest.json'), '
 Object.assign(manifiesto, {
   name: 'Lío', short_name: 'Lío', lang: 'es',
   description: 'Word, Excel, PowerPoint y PDF en tu dispositivo.',
-  background_color: '#f6f8fb', theme_color: '#f6f8fb',
+  background_color: '#0d1220', theme_color: '#0d1220',
 });
 writeFileSync(join(base, 'public/manifest.json'), JSON.stringify(manifiesto, null, 2));
 cambiar('editor.html', '<title>Document Editor</title>', '<title>Lío</title>');
@@ -144,5 +143,42 @@ for (const editor of ['word', 'cell', 'slide']) {
   cambiar(`public/sdkjs/${editor}/sdk-all.js`, /(\w)\[1\]&&\(this\.needI=!0\);\s*\w\[2\]&&\(this\.needB=!0\)/,
     (_, w) => `${w}[1]&&(this.needB=!0);${w}[2]&&(this.needI=!0)`);
 }
+
+// 13. Las imágenes de la portada también se guardan para usar sin internet
+cambiar('public/sw.js', "  './icons/document-maskable-512.png',", "  './icons/document-maskable-512.png',\n  './icons/simbolo.png',\n  './icons/rf.webp',\n  './themes.json',");
+
+// 14. Temas de color propios: parten del tema clásico y cambian solo lo necesario
+const css = readFileSync(join(base, 'public/web-apps/apps/documenteditor/main/resources/css/app.css'), 'utf8');
+const clasico = Object.fromEntries(
+  [.../\.theme-classic-light\{([^}]+)\}/.exec(css)[1].matchAll(/--([\w-]+):([^;]+)/g)].map((x) => [x[1], x[2]]),
+);
+const APPS = ['document', 'spreadsheet', 'presentation', 'pdf', 'visio'];
+const tema = (id, name, color, oscuro, barra, lienzo, extra = {}) => ({
+  id: `theme-lio-${id}`, name, type: 'light',
+  colors: {
+    ...clasico,
+    ...Object.fromEntries(APPS.flatMap((a) => [
+      [`toolbar-header-${a}`, color],
+      [`text-toolbar-header-on-background-${a}`, oscuro],
+      [`highlight-toolbar-tab-underline-${a}`, color],
+    ])),
+    'background-accent-button': color, 'background-primary-dialog-button': color,
+    'highlight-primary-dialog-button-hover': oscuro, 'highlight-button-pressed': color, 'highlight-button-pressed-hover': oscuro,
+    'border-control-focus': color, 'border-preview-select': color, 'text-link': oscuro, 'text-link-hover': oscuro,
+    'background-toolbar': barra, 'background-toolbar-additional': barra, 'canvas-background': lienzo,
+    ...extra,
+  },
+});
+writeFileSync(join(base, 'public/themes.json'), JSON.stringify({ themes: [
+  tema('azul', 'Azul Lío', '#2c69dc', '#1c4ba6', '#eff4fd', '#d9e4f7'),
+  tema('violeta', 'Violeta / Índigo', '#7437e6', '#5320b3', '#f5f0fe', '#e4daf8'),
+  tema('verde', 'Verde Bosque', '#0a7a55', '#06573c', '#ecf7f2', '#d2e9df'),
+  tema('naranja', 'Naranja Coral', '#c24d0b', '#8f3606', '#fdf3ec', '#f3dfd1'),
+  tema('rojo', 'Rojo Ladrillo', '#c92626', '#961818', '#fdf1f1', '#f3dada'),
+  tema('sepia', 'Sepia / Lectura', '#6b4632', '#4a2f21', '#f6ebdc', '#e8d8c1', {
+    'background-normal': '#fdf7ee', 'text-normal': '#38261c', 'icon-normal': '#4a3527', 'border-toolbar': '#dcc9b0', 'border-divider': '#dcc9b0', 'border-regular-control': '#d3bfa5',
+    'highlight-button-hover': '#e9d9c3', 'canvas-content-background': '#fbf3e6', 'canvas-ruler-background': '#fbf3e6', 'canvas-ruler-margins-background': '#e0cfb8', 'canvas-cell-title-background': '#f3e6d3', 'canvas-page-border': '#d3bfa5',
+  }),
+] }));
 
 console.log('Cambios de Lío aplicados.');
