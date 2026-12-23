@@ -55,4 +55,9 @@ writeFileSync(convertidor, gzipSync(brotliDecompressSync(readFileSync(convertido
 cambiar('public/sdkjs/common/wasm/x2t/x2t_helper.js', 'if (response.ok) return response;',
   "if (response.ok) return new Response(response.body.pipeThrough(new DecompressionStream('gzip')));");
 
+// 7. El botón de volver regresa a la portada de Lío, esté en la raíz o en una subcarpeta
+cambiar('lib/onlyoffice-editor.ts', "new URL('/', location.href)", "new URL('./', location.href)");
+cambiar('packages/shared/src/document-utils.ts', "// Docker or other deployments use root path\n  return '/';",
+  "return new URL('./', window.location.href).pathname;");
+
 console.log('Cambios de Lío aplicados.');

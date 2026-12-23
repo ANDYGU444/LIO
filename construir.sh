@@ -12,3 +12,12 @@ export CI=true
 npx --yes pnpm@11.4.0 install --frozen-lockfile
 npx --yes pnpm@11.4.0 run build
 cp -r dist ../salida
+cd ..
+
+# GitHub Pages publica en /NOMBRE-DEL-REPOSITORIO/, salvo si se llama usuario.github.io
+REPO="${GITHUB_REPOSITORY##*/}"
+case "$REPO" in
+  ""|*.github.io) PREFIJO="" ;;
+  *) PREFIJO="/$REPO" ;;
+esac
+node lio/ruta.mjs salida "$PREFIJO"
