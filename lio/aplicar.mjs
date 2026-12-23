@@ -181,4 +181,61 @@ writeFileSync(join(base, 'public/themes.json'), JSON.stringify({ themes: [
   }),
 ] }));
 
+// 15. Recibir archivos de otras aplicaciones: "Compartir" en Android y "Abrir con" en computadora
+const TIPOS = {
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['.pptx'],
+  'application/msword': ['.doc'],
+  'application/vnd.ms-excel': ['.xls'],
+  'application/vnd.ms-powerpoint': ['.ppt'],
+  'application/pdf': ['.pdf'],
+  'text/csv': ['.csv'],
+};
+Object.assign(manifiesto, {
+  share_target: {
+    action: './compartir', method: 'POST', enctype: 'multipart/form-data',
+    params: { files: [{ name: 'archivo', accept: Object.entries(TIPOS).flatMap(([tipo, ext]) => [tipo, ...ext]) }] },
+  },
+  file_handlers: [{ action: './?abrir=1', accept: TIPOS }],
+  launch_handler: { client_mode: 'navigate-new' },
+});
+writeFileSync(join(base, 'public/manifest.json'), JSON.stringify(manifiesto, null, 2));
+cambiar('public/sw.js', "self.addEventListener('fetch', (event) => {", () => `// Lío: archivo que llega desde "Compartir". Se deja donde lo busca el editor (lib/pending-open.ts).
+const TIPOS_LIO = ${JSON.stringify(Object.fromEntries(Object.entries(TIPOS).map(([t, e]) => [t, e[0]])))};
+async function recibirCompartido(request) {
+  const portada = self.registration.scope;
+  try {
+    const archivo = (await request.formData()).get('archivo');
+    if (!archivo || !archivo.size) throw new Error('vacio');
+    let nombre = archivo.name || 'Documento';
+    if (!/\\.(docx?|xlsx?|pptx?|pdf|csv)$/i.test(nombre)) {
+      if (!TIPOS_LIO[archivo.type]) throw new Error('tipo');
+      nombre += TIPOS_LIO[archivo.type];
+    }
+    const bytes = new Uint8Array(await archivo.arrayBuffer());
+    await new Promise((ok, mal) => {
+      const abrir = indexedDB.open('document-handoff', 1);
+      abrir.onupgradeneeded = () => abrir.result.createObjectStore('files');
+      abrir.onerror = () => mal(abrir.error);
+      abrir.onsuccess = () => {
+        const db = abrir.result;
+        const t = db.transaction('files', 'readwrite');
+        t.objectStore('files').put({ name: nombre, type: archivo.type, lastModified: Date.now(), bytes }, 'pending');
+        t.oncomplete = () => { db.close(); ok(); };
+        t.onerror = t.onabort = () => { db.close(); mal(t.error); };
+      };
+    });
+    return Response.redirect(new URL('editor?locale=es&open=local', portada).href, 303);
+  } catch {
+    return Response.redirect(new URL('?abrir=error', portada).href, 303);
+  }
+}
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method === 'POST' && event.request.url === new URL('compartir', self.registration.scope).href) {
+    event.respondWith(recibirCompartido(event.request));
+    return;
+  }`);
+
 console.log('Cambios de Lío aplicados.');

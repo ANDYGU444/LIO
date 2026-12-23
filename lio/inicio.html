@@ -16,7 +16,7 @@
   h.dataset.tema = (t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) ? 'oscuro' : 'claro';
   h.dataset.estilo = e || '';
   // Presentación: solo al abrir la aplicación, no al volver del editor
-  try { if (!sessionStorage.getItem('lio-intro')) { sessionStorage.setItem('lio-intro', '1'); h.dataset.intro = ''; } } catch (x) {}
+  try { if (!/[?&]abrir=/.test(location.search) && !sessionStorage.getItem('lio-intro')) { sessionStorage.setItem('lio-intro', '1'); h.dataset.intro = ''; } } catch (x) {}
 })();
 </script>
 <style>
@@ -123,6 +123,7 @@ details[open] summary svg{transform:rotate(180deg)}
   <h1>Lío</h1>
   <p>Menos líos, más soluciones</p>
   <button class="fuerte abrir" data-open-local="/editor?locale=es&open=local">Abrir un archivo</button>
+  <p id="aviso-abrir" class="estado" role="status"></p>
   <h2>Crear nuevo</h2>
   <nav>
     <a href="/editor?locale=es&new=docx"><b style="background:#2563c9">W</b>Documento</a>
@@ -164,7 +165,7 @@ details[open] summary svg{transform:rotate(180deg)}
     </section>
     <div class="info">
       <h3>Información y versión</h3>
-      <p>Lío v1.2.0 · Basado en <a href="https://github.com/ranuts/document" target="_blank" rel="noopener">ranuts/document</a> y ONLYOFFICE · <a href="https://github.com/andygu444/LIO" target="_blank" rel="noopener">Código</a> · <a href="/LICENSE">AGPL 3.0</a> · <a href="/NOTICE">Avisos legales</a></p>
+      <p>Lío v1.3.0 · Basado en <a href="https://github.com/ranuts/document" target="_blank" rel="noopener">ranuts/document</a> y ONLYOFFICE · <a href="https://github.com/andygu444/LIO" target="_blank" rel="noopener">Código</a> · <a href="/LICENSE">AGPL 3.0</a> · <a href="/NOTICE">Avisos legales</a></p>
       <a class="firma" href="https://rfcreativestudio.com/" title="RF Creative Studio" target="_blank" rel="noopener">Hecho por <img src="/icons/rf.webp" alt="RF"></a>
     </div>
   </div>
@@ -183,6 +184,18 @@ details[open] summary svg{transform:rotate(180deg)}
   $('ajustes').onclick = (e) => { if (e.target === $('ajustes')) $('ajustes').close(); };
 
   $('intro').onclick = () => { delete document.documentElement.dataset.intro; };
+
+  // --- Archivos que llegan de otras aplicaciones
+  const noSePudo = () => { $('aviso-abrir').textContent = 'No se pudo abrir ese archivo. Lío abre Word, Excel, PowerPoint, PDF y CSV.'; };
+  if (/[?&]abrir=error/.test(location.search)) noSePudo();
+  if (/[?&]abrir=/.test(location.search)) history.replaceState(null, '', './');
+  window.launchQueue?.setConsumer(async ({ files }) => {
+    if (!files?.length) return;
+    try {
+      await window.__openLocal.stashFile(await files[0].getFile());
+      location.href = '/editor?locale=es&open=local';
+    } catch { noSePudo(); }
+  });
 
   // --- Temas: [id del editor, nombre, claro u oscuro, muestra, ficha 1, ficha 2]
   const estilos = [
