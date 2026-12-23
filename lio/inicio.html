@@ -8,38 +8,342 @@
 <link rel="icon" type="image/png" href="/icons/document-32.png">
 <link rel="apple-touch-icon" href="/icons/document-180.png">
 <link rel="manifest" href="/manifest.json">
+<script>
+// Antes de pintar, para que no parpadee en claro
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('ran-theme'); } catch (e) {}
+  var oscuro = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro';
+})();
+</script>
 <style>
+:root{--fondo:#f6f8fb;--panel:#fff;--tinta:#141a2e;--suave:#4a5370;--linea:#dbe1ec;--azul:#2563c9;--rf:linear-gradient(90deg,#4F5BFF,#A855F7);color-scheme:light}
+:root[data-tema=oscuro]{--fondo:#11141c;--panel:#1d222e;--tinta:#f1f4fa;--suave:#b0b9cc;--linea:#353d4e;--azul:#2f6fd8;--rf:linear-gradient(90deg,#98A0FF,#CF9CFF);color-scheme:dark}
 *{box-sizing:border-box;margin:0}
-body{font-family:system-ui,sans-serif;background:#f6f8fb;color:#141a2e;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:32px 20px calc(20px + env(safe-area-inset-bottom))}
-main{width:100%;max-width:420px;flex:1;text-align:center}
-img{width:120px;height:120px}
+body{font:16px/1.45 system-ui,sans-serif;background:var(--fondo);color:var(--tinta);min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid #6ea3f5;outline-offset:2px}
+#abrir-ajustes{align-self:flex-end;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:0 14px}
+main{width:100%;max-width:420px;flex:1;text-align:center;padding-top:8px}
+main>img{width:120px;height:120px}
 h1{font-size:56px;line-height:1.1}
-p{margin:4px 0 28px;color:#4a5370}
-.abrir{display:block;width:100%;padding:18px;border:0;border-radius:16px;background:#2563c9;color:#fff;font:600 18px system-ui;cursor:pointer}
-h2{font-size:14px;font-weight:600;color:#4a5370;margin:28px 0 12px;text-align:left}
+main>p{margin:4px 0 28px;color:var(--suave)}
+.fuerte{display:block;width:100%;padding:14px;border:0;border-radius:14px;background:var(--azul);color:#fff;font-weight:600}
+.abrir{padding:18px;border-radius:16px;font-size:18px}
+main h2{font-size:14px;font-weight:600;color:var(--suave);margin:28px 0 12px;text-align:left}
 nav{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-nav a{background:#fff;border-radius:16px;padding:16px 4px;text-decoration:none;color:inherit;font-size:14px;box-shadow:0 1px 4px #141a2e1a}
+nav a{background:var(--panel);border-radius:16px;padding:16px 4px;text-decoration:none;color:inherit;font-size:14px;box-shadow:0 1px 4px #141a2e1a}
 nav b{display:flex;width:44px;height:44px;margin:0 auto 8px;border-radius:12px;align-items:center;justify-content:center;color:#fff;font-size:22px}
-footer{font-size:12px;color:#6b7390;margin-top:32px;text-align:center}
-footer a{color:inherit}
+footer{font-size:12px;color:var(--suave);margin-top:32px;text-align:center}
+footer a,.acerca a{color:inherit}
+.firma{margin-top:10px}
+a.rf{font-weight:700;text-decoration:none;background:var(--rf);-webkit-background-clip:text;background-clip:text;color:transparent}
+dialog{border:0;padding:0;background:var(--panel);color:var(--tinta);width:100%;max-width:520px;max-height:88dvh;margin:auto auto 0;border-radius:20px 20px 0 0;overflow:auto}
+dialog::backdrop{background:#0009}
+@media(min-width:600px){dialog{margin:auto;border-radius:20px}}
+.cab{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;background:var(--panel);padding:12px 12px 12px 20px;border-bottom:1px solid var(--linea)}
+.cab h2{font-size:20px}
+.cab button{background:none;border:0;padding:0 12px;font-weight:600}
+dialog section{padding:20px;border-bottom:1px solid var(--linea)}
+dialog h3{font-size:16px;margin-bottom:4px}
+dialog section p{font-size:14px;color:var(--suave);margin-bottom:12px}
+.estilos{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.estilos label{cursor:pointer;font-size:13px;text-align:center}
+.estilos input{position:absolute;opacity:0}
+.estilos span{display:block;height:58px;border-radius:10px;border:1px solid var(--linea);margin-bottom:4px;overflow:hidden}
+.estilos :checked+span{outline:3px solid var(--azul);outline-offset:2px}
+.estilos :focus-visible+span{outline:3px solid #6ea3f5;outline-offset:2px}
+#fuentes{list-style:none;padding:0;margin-top:8px}
+#fuentes li{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--linea);padding:6px 0}
+#fuentes li span{font-size:18px;overflow-wrap:anywhere}
+#fuentes button{border:1px solid var(--linea);background:none;border-radius:10px;padding:0 12px;font-size:14px}
+dialog .estado{margin:10px 0 0}
+dialog .estado:empty{display:none}
 </style>
 </head>
 <body>
+<button id="abrir-ajustes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Ajustes</button>
 <main>
   <img src="/icons/simbolo.png" alt="">
   <h1>Lío</h1>
   <p>Menos líos, más soluciones</p>
-  <button class="abrir" data-open-local="/editor?locale=es&open=local">Abrir un archivo</button>
+  <button class="fuerte abrir" data-open-local="/editor?locale=es&open=local">Abrir un archivo</button>
   <h2>Crear nuevo</h2>
   <nav>
     <a href="/editor?locale=es&new=docx"><b style="background:#2563c9">W</b>Documento</a>
     <a href="/editor?locale=es&new=xlsx"><b style="background:#23934f">X</b>Hoja de cálculo</a>
-    <a href="/editor?locale=es&new=pptx"><b style="background:#e8762c">P</b>Presentación</a>
+    <a href="/editor?locale=es&new=pptx"><b style="background:#d2601a">P</b>Presentación</a>
   </nav>
 </main>
-<footer>Tus archivos se procesan en este dispositivo.<br>
-Basado en <a href="https://github.com/ranuts/document">ranuts/document</a> y ONLYOFFICE · <a href="/LICENSE">AGPL-3.0</a> · <a href="/NOTICE">Avisos</a></footer>
+<footer>
+  <p>Tus archivos se procesan en este dispositivo.</p>
+  <p>Basado en <a href="https://github.com/ranuts/document">ranuts/document</a> y ONLYOFFICE · <a href="/LICENSE">AGPL-3.0</a> · <a href="/NOTICE">Avisos</a></p>
+  <p class="firma">Hecho por <a class="rf" href="https://rfcreativestudio.com/" title="RF Creative Studio" target="_blank" rel="noopener">RF</a></p>
+</footer>
+
+<dialog id="ajustes" aria-labelledby="titulo-ajustes">
+  <div class="cab"><h2 id="titulo-ajustes">Ajustes</h2><button id="cerrar-ajustes">Cerrar</button></div>
+  <section>
+    <h3>Estilo</h3>
+    <p>Cambia la portada y el editor.</p>
+    <div class="estilos" id="estilos" role="radiogroup" aria-label="Estilo"></div>
+  </section>
+  <section>
+    <h3>Instalar Lío</h3>
+    <p id="texto-instalar">Ponla en tu pantalla de inicio y ábrela como cualquier otra aplicación.</p>
+    <button class="fuerte" id="instalar">Instalar</button>
+  </section>
+  <section>
+    <h3>Usar sin internet</h3>
+    <p>Descarga Word, Excel y PowerPoint a este dispositivo. Conviene hacerlo con Wi-Fi.</p>
+    <button class="fuerte" id="preparar">Preparar</button>
+    <p class="estado" id="estado-preparar" role="status"></p>
+  </section>
+  <section>
+    <h3>Mis fuentes</h3>
+    <p>Agrega archivos .ttf. Aparecen de primeras en la lista de fuentes del editor.</p>
+    <button class="fuerte" id="agregar-fuente">Agregar fuentes</button>
+    <input type="file" id="archivo-fuente" accept=".ttf,font/ttf" multiple hidden>
+    <p class="estado" id="estado-fuente" role="status"></p>
+    <ul id="fuentes"></ul>
+  </section>
+  <section class="acerca">
+    <h3>Acerca de</h3>
+    <p>Lío, versión 4. Código en <a href="https://github.com/andygu444/LIO" target="_blank" rel="noopener">GitHub</a>, con licencia AGPL-3.0.</p>
+    <p style="font-size:12px;margin:0">Hecho por <a class="rf" href="https://rfcreativestudio.com/" title="RF Creative Studio" target="_blank" rel="noopener">RF</a></p>
+  </section>
+</dialog>
+
 <script src="/open-local.js"></script>
 <script src="/sw-register.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const leer = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const guardar = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+
+  $('abrir-ajustes').onclick = () => $('ajustes').showModal();
+  $('cerrar-ajustes').onclick = () => $('ajustes').close();
+  $('ajustes').onclick = (e) => { if (e.target === $('ajustes')) $('ajustes').close(); };
+
+  // --- Estilo: [id del editor, nombre, tema de la portada, barra, fondo]
+  const estilos = [
+    ['', 'Automático', null, '#446995', 'linear-gradient(90deg,#f1f1f1 50%,#333 50%)'],
+    ['theme-classic-light', 'Clásico', 'light', '#446995', '#f1f1f1'],
+    ['theme-white', 'Claro', 'light', '#fff', '#f3f3f3'],
+    ['theme-gray', 'Gris', 'light', '#e0e0e0', '#c9c9c9'],
+    ['theme-dark', 'Oscuro', 'dark', '#2a2a2a', '#4a4a4a'],
+    ['theme-night', 'Noche', 'dark', '#1f1f1f', '#2f2f2f'],
+    ['theme-contrast-dark', 'Contraste', 'dark', '#000', '#1e1e1e'],
+  ];
+  const sistema = matchMedia('(prefers-color-scheme: dark)');
+  const pintar = () => {
+    const t = leer('ran-theme');
+    const oscuro = t ? t === 'dark' : sistema.matches;
+    document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro';
+    document.querySelector('meta[name=theme-color]').content = oscuro ? '#11141c' : '#f6f8fb';
+  };
+  sistema.addEventListener('change', pintar);
+  const actual = leer('ran-theme') ? leer('ui-theme-id') || '' : '';
+  $('estilos').innerHTML = estilos.map(([id, nombre, , barra, fondo]) =>
+    `<label><input type="radio" name="estilo" value="${id}"${id === actual ? ' checked' : ''}><span style="background:linear-gradient(${barra},${barra}) 0 0/100% 16px no-repeat,${fondo}"></span>${nombre}</label>`).join('');
+  $('estilos').onchange = (e) => {
+    const [id, , tema] = estilos.find((x) => x[0] === e.target.value);
+    guardar('ran-theme', tema);
+    guardar('ui-theme-id', id || null);
+    guardar('ui-theme-site-driven', null);
+    pintar();
+  };
+  pintar();
+
+  // --- Instalar
+  let aviso = null;
+  const instalada = () => {
+    $('texto-instalar').textContent = 'Lío ya está instalada en este dispositivo.';
+    $('instalar').hidden = true;
+  };
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); aviso = e; });
+  addEventListener('appinstalled', instalada);
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) instalada();
+  $('instalar').onclick = async () => {
+    if (aviso) { aviso.prompt(); await aviso.userChoice; aviso = null; return; }
+    $('texto-instalar').textContent = /iPhone|iPad/.test(navigator.userAgent)
+      ? 'En Safari: toca Compartir y luego «Agregar a inicio».'
+      : 'Tu navegador no mostró la ventana. Abre su menú (⋮) y toca «Instalar aplicación» o «Agregar a pantalla principal». Si no aparece, puede que ya esté instalada.';
+  };
+
+  // --- Usar sin internet: abre una vez cada editor, oculto, para que se guarde
+  const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+  const listo = (marco) => {
+    try {
+      const dentro = [...marco.contentDocument.querySelectorAll('iframe')].find((f) => /web-apps/.test(f.src));
+      const d = dentro.contentDocument;
+      return !!d.querySelector('#id_viewer, #ws-canvas') && !d.querySelector('.asc-loadmask, #loading-mask') && dentro.contentWindow.performance.getEntriesByType('resource').length;
+    } catch { return 0; }
+  };
+  const cargar = async (tipo) => {
+    const marco = document.createElement('iframe');
+    marco.style.cssText = 'position:fixed;left:-2000px;top:0;width:1000px;height:700px';
+    marco.setAttribute('aria-hidden', 'true');
+    marco.src = `/editor?locale=es&preparar=1&new=${tipo}`;
+    document.body.append(marco);
+    try {
+      for (let i = 0, antes = 0, quieto = 0; i < 180; i++) {
+        await espera(1000);
+        const n = listo(marco);
+        quieto = n && n === antes ? quieto + 1 : 0;
+        antes = n;
+        if (quieto >= 4) return true;
+      }
+      return false;
+    } finally { marco.remove(); }
+  };
+  const COMUNES = ['Arial', 'Arial Black', 'Arial Narrow', 'Book Antiqua', 'Calibri', 'Calibri Light', 'Cambria', 'Cambria Math', 'Candara', 'Century Gothic', 'Comic Sans MS', 'Consolas', 'Constantia', 'Corbel', 'Courier New', 'Garamond', 'Georgia', 'Helvetica', 'Impact', 'Symbol', 'Tahoma', 'Times New Roman', 'Trebuchet MS', 'Verdana', 'Webdings', 'Wingdings', 'Wingdings 2', 'Wingdings 3'];
+  const bajarFuentes = async () => {
+    if (!window.__fonts_infos) await new Promise((ok, mal) => {
+      const s = document.createElement('script');
+      s.src = '/sdkjs/common/AllFonts.js';
+      s.onload = ok; s.onerror = mal;
+      document.head.append(s);
+    });
+    const ids = new Set(window.__fonts_infos.filter((f) => COMUNES.includes(f[0]))
+      .flatMap((f) => [f[1], f[3], f[5], f[7]]).filter((i) => i >= 0).map((i) => window.__fonts_files[i]));
+    for (const id of ids) {
+      const r = await fetch('/fonts/' + id);
+      if (!r.ok) throw new Error(id);
+      await r.arrayBuffer();
+    }
+  };
+  $('preparar').onclick = async () => {
+    const estado = $('estado-preparar');
+    if (!navigator.onLine) { estado.textContent = 'Conéctate a internet para descargarlos.'; return; }
+    $('preparar').disabled = true;
+    try {
+      if (!navigator.serviceWorker) throw new Error('sin soporte');
+      await Promise.race([navigator.serviceWorker.ready, espera(60000).then(() => { throw new Error('tiempo'); })]);
+      navigator.storage?.persist?.();
+      let n = 0;
+      for (const [tipo, nombre] of [['docx', 'Word'], ['xlsx', 'Excel'], ['pptx', 'PowerPoint']]) {
+        estado.textContent = `Descargando ${nombre} (${++n} de 3). No cierres esta ventana.`;
+        if (!(await cargar(tipo))) throw new Error(nombre);
+      }
+      estado.textContent = 'Descargando las fuentes más comunes.';
+      await bajarFuentes();
+      estado.textContent = 'Listo. Ya puedes usar Lío sin internet.';
+    } catch {
+      estado.textContent = 'No se pudo completar. Revisa tu conexión e inténtalo de nuevo.';
+    }
+    $('preparar').disabled = false;
+  };
+
+  // --- Fuentes: los archivos van a IndexedDB; la lista, a localStorage, donde la lee el editor
+  const base = () => new Promise((ok, mal) => {
+    const r = indexedDB.open('lio', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('fuentes');
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => mal(r.error);
+  });
+  const enBase = async (modo, hacer) => {
+    const db = await base();
+    try {
+      return await new Promise((ok, mal) => {
+        const t = db.transaction('fuentes', modo);
+        const r = hacer(t.objectStore('fuentes'));
+        t.oncomplete = () => ok(r.result);
+        t.onerror = t.onabort = () => mal(t.error);
+      });
+    } finally { db.close(); }
+  };
+  const lista = () => { try { return JSON.parse(leer('lio-fuentes')) || []; } catch { return []; } };
+  // El editor espera los primeros 32 bytes cifrados con esta clave
+  const CLAVE = [160, 102, 214, 32, 20, 150, 71, 250, 149, 105, 184, 80, 176, 65, 73, 72];
+  const cifrar = (bytes) => { const b = bytes.slice(); for (let i = 0; i < 32; i++) b[i] ^= CLAVE[i % 16]; return b; };
+
+  function datosFuente(bytes) {
+    const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const firma = v.getUint32(0);
+    if (firma === 0x4f54544f) throw new Error('es OTF y al exportar a PDF saldría en blanco. Busca la versión TTF');
+    if (firma !== 0x00010000 && firma !== 0x74727565) throw new Error('no es un archivo TTF');
+    const tablas = {};
+    for (let i = 0; i < v.getUint16(4); i++) {
+      const p = 12 + i * 16;
+      tablas[String.fromCharCode(...bytes.subarray(p, p + 4))] = v.getUint32(p + 8);
+    }
+    const n = tablas.name, textos = n + v.getUint16(n + 4);
+    let familia = '';
+    for (let i = 0; i < v.getUint16(n + 2); i++) {
+      const p = n + 6 + i * 12;
+      if (v.getUint16(p + 6) !== 1) continue;
+      const plataforma = v.getUint16(p), idioma = v.getUint16(p + 4);
+      const trozo = bytes.subarray(textos + v.getUint16(p + 10), textos + v.getUint16(p + 10) + v.getUint16(p + 8));
+      const texto = new TextDecoder(plataforma === 1 ? 'macintosh' : 'utf-16be').decode(trozo);
+      if (!familia || (plataforma === 3 && idioma === 0x409)) familia = texto;
+    }
+    familia = familia.trim();
+    if (!familia) throw new Error('no trae nombre');
+    const estilo = v.getUint16(tablas.head + 44) & 3; // 1 negrita, 2 cursiva
+    // Ficha con la que el editor elige la fuente: sale de la tabla OS/2
+    const o = tablas['OS/2'];
+    if (!o) throw new Error('le faltan datos');
+    const v2 = v.getUint16(o) >= 2, v1 = v.getUint16(o) >= 1;
+    return {
+      familia, estilo,
+      fija: tablas.post ? +(v.getUint32(tablas.post + 12) !== 0) : 0,
+      panose: [...bytes.subarray(o + 32, o + 42)],
+      alfabetos: [42, 46, 50, 54].map((p) => v.getUint32(o + p)).concat(v1 ? [v.getUint32(o + 78), v.getUint32(o + 82)] : [1, 0]),
+      medidas: [v.getUint16(o + 4), v.getUint16(o + 6), v.getInt16(o + 30), 1, v.getInt16(o + 2), v.getInt16(o + 68), v.getInt16(o + 70), v.getInt16(o + 72), v2 ? v.getInt16(o + 86) : 0, v2 ? v.getInt16(o + 88) : 0],
+    };
+  }
+
+  const NOMBRES = ['', ' negrita', ' cursiva', ' negrita cursiva'];
+  async function mostrar() {
+    $('fuentes').replaceChildren(...lista().map((f) => {
+      const li = document.createElement('li'), texto = document.createElement('span'), quitar = document.createElement('button');
+      texto.textContent = f.familia + NOMBRES[f.estilo];
+      quitar.textContent = 'Quitar';
+      quitar.setAttribute('aria-label', `Quitar ${texto.textContent}`);
+      quitar.onclick = async () => {
+        guardar('lio-fuentes', JSON.stringify(lista().filter((x) => x.archivo !== f.archivo)));
+        await enBase('readwrite', (s) => s.delete(f.archivo));
+        $('estado-fuente').textContent = '';
+        mostrar();
+      };
+      li.append(texto, quitar);
+      enBase('readonly', (s) => s.get(f.archivo)).then(async (b) => {
+        const cara = new FontFace(f.archivo, cifrar(b));
+        document.fonts.add(await cara.load());
+        texto.style.fontFamily = `"${f.archivo}", system-ui`;
+      }).catch(() => {});
+      return li;
+    }));
+  }
+  $('agregar-fuente').onclick = () => $('archivo-fuente').click();
+  $('archivo-fuente').onchange = async (e) => {
+    const mensajes = [];
+    let bien = 0;
+    for (const archivo of e.target.files) {
+      try {
+        const bytes = new Uint8Array(await archivo.arrayBuffer());
+        const f = datosFuente(bytes);
+        await new FontFace('prueba', bytes.slice()).load().catch(() => { throw new Error('está dañada'); });
+        f.archivo = 'lio-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        await enBase('readwrite', (s) => s.put(cifrar(bytes), f.archivo));
+        const otras = lista(), repetida = otras.find((x) => x.familia === f.familia && x.estilo === f.estilo);
+        if (repetida) await enBase('readwrite', (s) => s.delete(repetida.archivo));
+        guardar('lio-fuentes', JSON.stringify([...otras.filter((x) => x !== repetida), f]));
+        bien++;
+      } catch (error) {
+        mensajes.push(`${archivo.name}: ${error instanceof RangeError ? 'está dañada' : error.message}.`);
+      }
+    }
+    e.target.value = '';
+    if (bien) { mensajes.unshift(bien === 1 ? 'Fuente agregada.' : `${bien} fuentes agregadas.`); navigator.storage?.persist?.(); }
+    $('estado-fuente').textContent = mensajes.join(' ');
+    mostrar();
+  };
+  mostrar();
+})();
+</script>
 </body>
 </html>

@@ -16,7 +16,11 @@ La dirección es `https://TU-USUARIO.github.io/NOMBRE-DEL-REPOSITORIO/`
 
 ## Para usarlo sin internet
 
-Con internet, crea una vez un documento, una hoja y una presentación.
+En **Ajustes → Usar sin internet**, toca **Preparar** una vez (mejor con Wi-Fi).
+
+## Fuentes propias
+
+En **Ajustes → Mis fuentes** se agregan archivos .ttf. Quedan solo en ese dispositivo.
 
 ## Cuidado
 
